@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de presupuesto</title>
+<style>
+:root {
+  --green: #355b45;
+  --green-light: #e8efe8;
+  --beige: #f5f1e8;
+  --cream: #fffdf8;
+  --text: #29352d;
+  --muted: #718074;
+  --border: #dce3d8;
+}
+- { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 28px 16px;
+  background: var(--beige);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 1000px; margin: auto; }
+header { text-align: center; margin-bottom: 28px; }
+header h1 { color: var(--green); margin-bottom: 8px; }
+header p { color: var(--muted); margin: 0; }
+.panel {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(40,60,45,.04);
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.num {
+  background: var(--green);
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+h2 { font-size: 19px; margin: 0; color: var(--green); }
+.hint { color: var(--muted); font-size: 13px; margin: 5px 0 0; }
+.options { display: grid; gap: 10px; }
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  background: white;
+}
+.option:hover { border-color: var(--green); }
+.option input { accent-color: var(--green); width: 17px; height: 17px; }
+.option-main { flex: 1; }
+.option-title { display: block; font-weight: 600; }
+.option-desc { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.price { color: var(--green); font-weight: bold; white-space: nowrap; }
+.small-note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+.samples-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.samples-wrap label { font-weight: bold; }
+input[type="number"] {
+  width: 110px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+}
+.summary {
+  background: var(--green);
+  color: white;
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 22px;
+}
+.summary h2 { color: white; margin-bottom: 18px; }
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,.2);
+}
+.summary-row.total {
+  font-size: 21px;
+  font-weight: bold;
+  border-bottom: none;
+  padding-top: 18px;
+}
+.summary-note { font-size: 12px; opacity: .8; margin-top: 14px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 18px;
+  font-weight: bold;
+  cursor: pointer;
+  background: var(--green);
+  color: white;
+}
+button.secondary { background: white; color: var(--green); border: 1px solid var(--green); }
+button:hover { opacity: .88; }
+@media(max-width:600px) {
+  body { padding: 18px 10px; }
+  .panel { padding: 16px; }
+  .option { flex-wrap: wrap; }
+  .price { margin-left: 29px; }
+  .summary-row { font-size: 14px; }
+}
+@media print {
+  body { background: white; padding: 0; }
+  .panel, .summary { box-shadow: none; }
+  .actions { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Calculadora de presupuesto</h1>
+  <p>Calcula el coste estimado del proyecto según las muestras y los servicios seleccionados.</p>
+</header>
+
+<section class="panel">
+  <div class="section-head">
+    <div class="num">1</div>
+    <div>
+      <h2>Número de muestras</h2>
+      <p class="hint">Indica cuántas muestras se van a procesar.</p>
+    </div>
+  </div>
+  <div class="samples-wrap">
+    <label for="samples">Número de muestras:</label>
+    <input type="number" id="samples" min="1" value="50">
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div class="num">2</div>
+    <div>
+      <h2>Kit de recogida</h2>
+      <p class="hint">Se incluyen las dos opciones por muestra.</p>
+    </div>
+  </div>
+  <div class="options">
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0.71" data-mode="sample" checked>
+      <span class="option-main">
+        <span class="option-title">Oragene·Dx</span>
+        <span class="option-desc">Kit de recogida por muestra</span>
+      </span>
+      <span class="price">0,71 €/muestra</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="1.09" data-mode="sample" checked>
+      <span class="option-main">
+        <span class="option-title">OMNIgene·GUT</span>
+        <span class="option-desc">Kit de recogida por muestra</span>
+      </span>
+      <span class="price">1,09 €/muestra</span>
+    </label>
+  </div>
+  <p class="small-note">Las etiquetas identificativas con código único están incluidas sin coste.</p>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div class="num">3</div>
+    <div>
+      <h2>Transporte</h2>
+      <p class="hint">Selecciona una de las modalidades de transporte.</p>
+    </div>
+  </div>
+  <div class="options">
+    <label class="option">
+      <input type="radio" name="shipping" value="22" checked>
+      <span class="option-main">
+        <span class="option-title">Entrega y recogida a domicilio</span>
+        <span class="option-desc">Entrega de kits y recogida de muestras en el domicilio.</span>
+      </span>
+      <span class="price">22 €</span>
+    </label>
+    <label class="option">
+      <input type="radio" name="shipping" value="16">
+      <span class="option-main">
+        <span class="option-title">Entrega a domicilio</span>
+        <span class="option-desc">El cliente lleva posteriormente la muestra a un punto de recogida.</span>
+      </span>
+      <span class="price">16 €</span>
+    </label>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div class="num">4</div>
+    <div>
+      <h2>Extracción y cuantificación de ADN</h2>
+      <p class="hint">Selecciona los servicios que se van a realizar.</p>
+    </div>
+  </div>
+  <div class="options">
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0.782" data-mode="sample" checked>
+      <span class="option-main">
+        <span class="option-title">prepIT·L2P</span>
+        <span class="option-desc">Kit de 5 mL; consumo de 0,5 mL por muestra.</span>
+      </span>
+      <span class="price">0,782 €/muestra</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="2.35" checked>
+      <span class="option-main">
+        <span class="option-title">Qubit (EHU)</span>
+        <span class="option-desc">Cuantificación fluorimétrica.</span>
+      </span>
+      <span class="price">2,35 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="1.22" checked>
+      <span class="option-main">
+        <span class="option-title">NanoDrop (EHU)</span>
+        <span class="option-desc">Cuantificación espectrofotométrica.</span>
+      </span>
+      <span class="price">1,22 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="250" checked>
+      <span class="option-main">
+        <span class="option-title">qPCR con sondas TaqMan</span>
+        <span class="option-desc">Análisis mediante PCR cuantitativa.</span>
+      </span>
+      <span class="price">250 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="10.60" data-mode="sample" checked>
+      <span class="option-main">
+        <span class="option-title">QIAamp PowerFecal Pro DNA Kit</span>
+        <span class="option-desc">Extracción de ADN por muestra.</span>
+      </span>
+      <span class="price">10,60 €/muestra</span>
+    </label>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div class="num">5</div>
+    <div>
+      <h2>Análisis molecular y secuenciación</h2>
+      <p class="hint">Selecciona los análisis y servicios correspondientes.</p>
+    </div>
+  </div>
+  <div class="options">
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="25" checked>
+      <span class="option-main">
+        <span class="option-title">Primers</span>
+        <span class="option-desc">Diseño o adquisición de cebadores.</span>
+      </span>
+      <span class="price">25 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="2.35" checked>
+      <span class="option-main">
+        <span class="option-title">Espectrofotometría (EHU)</span>
+        <span class="option-desc">Control de calidad.</span>
+      </span>
+      <span class="price">2,35 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="1.22" checked>
+      <span class="option-main">
+        <span class="option-title">Fluorimetría (EHU)</span>
+        <span class="option-desc">Control de calidad.</span>
+      </span>
+      <span class="price">1,22 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="1.73" checked>
+      <span class="option-main">
+        <span class="option-title">PCR convencional (EHU)</span>
+        <span class="option-desc">Amplificación de ADN.</span>
+      </span>
+      <span class="price">1,73 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="25" checked>
+      <span class="option-main">
+        <span class="option-title">Preparación de librería (EHU)</span>
+        <span class="option-desc">Preparación de librería para secuenciación.</span>
+      </span>
+      <span class="price">25 €</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="11.90" checked>
+      <span class="option-main">
+        <span class="option-title">Illumina BaseSpace App (EHU)</span>
+        <span class="option-desc">Análisis de datos de secuenciación.</span>
+      </span>
+      <span class="price">11,90 €</span>
+    </label>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div class="num">6</div>
+    <div>
+      <h2>Análisis bioinformático</h2>
+      <p class="hint">Herramientas y recursos sin coste adicional.</p>
+    </div>
+  </div>
+  <div class="options">
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0" checked>
+      <span class="option-main">
+        <span class="option-title">FastQC</span>
+        <span class="option-desc">Control de calidad de secuencias.</span>
+      </span>
+      <span class="price">Gratis</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0" checked>
+      <span class="option-main">
+        <span class="option-title">Cutadapt</span>
+        <span class="option-desc">Filtrado y eliminación de adaptadores.</span>
+      </span>
+      <span class="price">Gratis</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0" checked>
+      <span class="option-main">
+        <span class="option-title">DADA2</span>
+        <span class="option-desc">Procesamiento de secuencias.</span>
+      </span>
+      <span class="price">Gratis</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0" checked>
+      <span class="option-main">
+        <span class="option-title">QIIME 2</span>
+        <span class="option-desc">Análisis de comunidades microbianas.</span>
+      </span>
+      <span class="price">Gratis</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0" checked>
+      <span class="option-main">
+        <span class="option-title">SILVA</span>
+        <span class="option-desc">Base de datos de referencia.</span>
+      </span>
+      <span class="price">Gratis</span>
+    </label>
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="0" checked>
+      <span class="option-main">
+        <span class="option-title">R</span>
+        <span class="option-desc">Análisis estadístico y visualización.</span>
+      </span>
+      <span class="price">Gratis</span>
+    </label>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <div class="num">7</div>
+    <div>
+      <h2>Personal</h2>
+      <p class="hint">Coste de personal asociado al proyecto.</p>
+    </div>
+  </div>
+  <div class="options">
+    <label class="option">
+      <input type="checkbox" class="cost" data-price="82.50" checked>
+      <span class="option-main">
+        <span class="option-title">Personal</span>
+        <span class="option-desc">Coste de personal.</span>
+      </span>
+      <span class="price">82,50 €</span>
+    </label>
+  </div>
+</section>
+
+<div class="summary">
+  <h2>Resumen del presupuesto</h2>
+  <div class="summary-row">
+    <span>Coste seleccionado</span>
+    <strong id="subtotal">0,00 €</strong>
+  </div>
+  <div class="summary-row">
+    <span>Margen de contingencia (25%)</span>
+    <strong id="contingency">0,00 €</strong>
+  </div>
+  <div class="summary-row">
+    <span>Base imponible</span>
+    <strong id="base">0,00 €</strong>
+  </div>
+  <div class="summary-row">
+    <span>IVA (21%)</span>
+    <strong id="vat">0,00 €</strong>
+  </div>
+  <div class="summary-row total">
+    <span>Total con IVA</span>
+    <strong id="total">0,00 €</strong>
+  </div>
+  <p class="summary-note">Importes estimados. El IVA y el margen de contingencia se calculan sobre los costes seleccionados.</p>
+</div>
+
+<div class="actions">
+  <button onclick="window.print()">Imprimir / Guardar como PDF</button>
+  <button class="secondary" id="reset">Restablecer valores</button>
+</div>
+
+</div>
+
+<script>
+const samplesInput = document.getElementById('samples');
+
+function euro(value) {
+  return value.toLocaleString('es-ES', {
+    style: 'currency',
+    currency: 'EUR'
+  });
+}
+
+function calculate() {
+  let samples = Math.max(1, Number(samplesInput.value) || 1);
+  samplesInput.value = samples;
+
+  let selected = 0;
+
+  document.querySelectorAll('.cost:checked').forEach(el => {
+    const price = Number(el.dataset.price);
+    selected += el.dataset.mode === 'sample'
+      ? price * samples
+      : price;
+  });
+
+  const shipping = Number(
+    document.querySelector('input[name="shipping"]:checked').value
+  );
+
+  const subtotal = selected + shipping;
+  const contingency = subtotal * 0.25;
+  const base = subtotal + contingency;
+  const vat = base * 0.21;
+  const total = base + vat;
+
+  document.getElementById('subtotal').textContent = euro(subtotal);
+  document.getElementById('contingency').textContent = euro(contingency);
+  document.getElementById('base').textContent = euro(base);
+  document.getElementById('vat').textContent = euro(vat);
+  document.getElementById('total').textContent = euro(total);
+}
+
+document.querySelectorAll('.cost').forEach(el => {
+  el.addEventListener('change', calculate);
+});
+
+document.querySelectorAll('input[name="shipping"]').forEach(el => {
+  el.addEventListener('change', calculate);
+});
+
+samplesInput.addEventListener('input', calculate);
+
+document.getElementById('reset').addEventListener('click', () => {
+  samplesInput.value = 50;
+
+  document.querySelector('input[name="shipping"][value="22"]').checked = true;
+
+  document.querySelectorAll('.cost').forEach(el => {
+    el.checked = true;
+  });
+
+  calculate();
+});
+
+calculate();
+</script>
+</body>
+</html>
